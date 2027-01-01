@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học Cờ Vua</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <h1 class="brand"><img src="assets/logo.png" alt="Logo Community Chess" width="48" height="48">Học Cờ Vua</h1>
+  <div class="card">
+    <form id="authForm">
+      <input id="username" placeholder="Tên đăng nhập" autocomplete="username" maxlength="20" required>
+      <input id="password" type="password" placeholder="Mật khẩu (từ 8 ký tự)" autocomplete="current-password" required>
+      <div class="seg"><button value="login">Đăng nhập</button><button value="register">Đăng ký</button></div>
+    </form>
+    <div id="userBox" hidden><p>Xin chào <strong id="userName"></strong></p><button id="logoutBtn">Đăng xuất</button></div>
+    <p class="muted" id="syncState"></p>
+  </div>
+  <div class="seg" id="mode"><button data-v="puzzle">Thế cờ</button><button data-v="lesson">Khai cuộc</button><button data-v="bot">Đấu bot</button></div>
+  <div id="botBox">
+    <label>Độ khó</label>
+    <div class="seg" id="level"><button data-v="easy">Dễ</button><button data-v="medium">Trung bình</button><button data-v="hard">Khó</button></div>
+    <label>Phe của bạn</label>
+    <div class="seg" id="side"><button data-v="w">Trắng</button><button data-v="b">Đen</button></div>
+  </div>
+  <div id="lessonBox" hidden>
+    <label for="lessonSelect">Chọn bài khai cuộc</label>
+    <select id="lessonSelect"></select>
+  </div>
+  <div id="puzzleBox">
+    <label for="puzzleSelect">Chọn nhanh bài</label>
+    <select id="puzzleSelect"></select>
+    <p class="muted">Đã giải: <strong id="solvedCount">0</strong>/<span id="totalCount">0</span></p>
+  </div>
+  <div class="card">
+    <h2 id="title">Đang tải...</h2>
+    <p id="description" class="muted"></p>
+    <div id="status" role="status"></div>
+    <p id="hint" hidden></p>
+  </div>
+  <div class="actions">
+    <button id="hintBtn">💡 Gợi ý</button>
+    <button id="resetBtn">↺ Làm lại</button>
+    <button id="nextBtn" class="primary">Bài tiếp theo</button>
+  </div>
+</aside>
+<main><div id="board" class="board" aria-label="Bàn cờ"></div>
+<section id="matchPanel" class="match" hidden>
+  <h2>Biên bản</h2>
+  <div id="sheet"></div>
+  <div id="review" hidden>
+    <span>Đang xem lại. Bàn cờ bị khóa.</span>
+    <button id="liveBtn">Quay về nước hiện tại</button>
+    <button id="branchBtn">Chơi tiếp từ đây</button>
+  </div>
+  <div class="nav">
+    <button id="firstBtn" aria-label="Đầu ván">|&lt;</button>
+    <button id="prevBtn" aria-label="Lùi một nước">&lt;</button>
+    <button id="fwdBtn" aria-label="Tới một nước">&gt;</button>
+    <button id="lastBtn" aria-label="Cuối ván">&gt;|</button>
+  </div>
+  <button id="pgnBtn">Copy PGN</button>
+</section></main>
+<div id="promotion" class="overlay" hidden><div id="promoChoices"></div></div>
+<div id="sprite" aria-hidden="true"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
