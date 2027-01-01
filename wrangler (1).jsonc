@@ -1,0 +1,7 @@
+{
+  "name": "cf",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./frontend" },
+  "d1_databases": [{ "binding": "DB", "database_name": "chess-learn" }]
+}
