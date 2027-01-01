@@ -79,7 +79,8 @@ function render() {
       sq.innerHTML = (piece ? pieceSvg(piece) : "") +
         (col === 0 ? `<span class="coord rank">${rank}</span>` : "") +
         (row === 7 ? `<span class="coord file">${FILES[file]}</span>` : "");
-      sq.onclick = () => clickSquare(name);
+      if (piece && piece.color === game.turn()) sq.classList.add("mine");
+      sq.onclick = (e) => { if (e.detail === 0) clickSquare(name); }; // bàn phím
       board.appendChild(sq);
     }
   }
@@ -100,6 +101,86 @@ function clickSquare(name) {
   const piece = game.get(name);
   selected = piece && piece.color === game.turn() && selected !== name ? name : null;
   render();
+}
+
+// ---- Kéo thả bằng chuột hoặc ngón tay ----
+function startPointer(e) {
+  unlockAudio();
+  const square = e.target.closest(".square");
+  if (!square || !e.isPrimary || e.button !== 0 || locked || finished) return;
+  const from = square.getAttribute("aria-label");
+  const wasSelected = selected === from;
+  if (!wasSelected) clickSquare(from);
+  if (selected !== from) return;
+  const current = token, x = e.clientX, y = e.clientY;
+  let ghost = null;
+  const source = () => $("board").querySelector(`[aria-label=${from}] .piece`);
+  const move = (ev) => {
+    if (ev.pointerId !== e.pointerId) return;
+    if (!ghost) {
+      if (Math.hypot(ev.clientX - x, ev.clientY - y) < 6 || !source()) return;
+      const size = source().getBoundingClientRect().width;
+      ghost = source().cloneNode(true);
+      ghost.classList.add("ghost");
+      ghost.style.width = ghost.style.height = `${size}px`;
+      document.body.appendChild(ghost);
+      source().style.opacity = "0.3";
+    }
+    ghost.style.left = `${ev.clientX}px`;
+    ghost.style.top = `${ev.clientY}px`;
+  };
+  const end = (ev) => {
+    if (ev.pointerId !== e.pointerId) return;
+    removeEventListener("pointermove", move);
+    removeEventListener("pointerup", end);
+    removeEventListener("pointercancel", end);
+    const dragged = ghost !== null;
+    if (ghost) ghost.remove();
+    if (source()) source().style.opacity = "";
+    if (current !== token || ev.type === "pointercancel") return;
+    if (!dragged) {
+      if (wasSelected) clickSquare(from); // bấm lần hai để bỏ chọn
+      return;
+    }
+    const drop = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("#board .square");
+    const to = drop?.getAttribute("aria-label");
+    if (to && to !== from && selected === from) {
+      const legal = game.moves({ square: from, verbose: true });
+      const castleRook = legal.some((m) => (m.flags.includes("k") && to[0] === "h") || (m.flags.includes("q") && to[0] === "a"));
+      if (legal.some((m) => m.to === to) || (castleRook && to[1] === from[1])) clickSquare(to);
+    }
+  };
+  addEventListener("pointermove", move);
+  addEventListener("pointerup", end);
+  addEventListener("pointercancel", end);
+}
+
+// ---- Âm thanh tự tạo, không cần file ----
+let audio = null;
+function unlockAudio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!audio) audio = new Ctx();
+  if (audio.state === "suspended") audio.resume();
+}
+function knock(freq, delay = 0) {
+  const t = audio.currentTime + delay;
+  const osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(freq / 3, t + 0.08);
+  gain.gain.setValueAtTime(0.5, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + 0.11);
+}
+function playSound(move) {
+  if (!audio || !move) return;
+  if (game.in_check()) { knock(700); knock(950, 0.09); }
+  else if (move.captured) { knock(520); knock(300, 0.04); }
+  else if (/[kq]/.test(move.flags)) { knock(330); knock(330, 0.13); }
+  else knock(330);
 }
 
 function askPromotion(from, to) {
@@ -123,6 +204,7 @@ function playMove(from, to, promotion) {
   selected = null; lastMove = move;
   $("hint").hidden = true;
   render();
+  playSound(move);
   if (settings.mode === "bot") {
     if (!checkGameOver()) botTurn();
     return;
@@ -156,6 +238,7 @@ function playMove(from, to, promotion) {
     lastMove = game.move(solution[step++]);
     locked = false;
     render();
+    playSound(lastMove);
     setStatus("✓ Tìm nước tiếp theo!", "success");
   }, 600);
 }
@@ -252,6 +335,7 @@ async function botTurn() {
   lastMove = game.move({ from: move.from, to: move.to, promotion: move.promotion });
   locked = false;
   render();
+  playSound(lastMove);
   if (!checkGameOver()) setStatus("Đến lượt bạn.");
 }
 
@@ -277,6 +361,8 @@ async function init() {
   });
   $("puzzleSelect").onchange = (e) => { index = Number(e.target.value); start(); };
   $("resetBtn").onclick = start;
+  $("board").addEventListener("pointerdown", startPointer);
+  addEventListener("keydown", unlockAudio, { once: true });
   $("hintBtn").onclick = showHint;
   $("nextBtn").onclick = () => { index = (index + 1) % puzzles.length; start(); };
   try {
