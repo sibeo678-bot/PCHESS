@@ -1,0 +1,7 @@
+[
+ {"id":"back-rank-1","title":"Chiếu hết hàng cuối","description":"Trắng đi và chiếu hết trong 1 nước.","fen":"6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1","solution":["Rd8#"],"hint":"Vua đen bị chính các tốt của mình nhốt lại. Hãy dùng Xe."},
+ {"id":"scholar-mate","title":"Chiếu hết học trò","description":"Trắng đi và chiếu hết trong 1 nước.","fen":"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4","solution":["Qxf7#"],"hint":"Hậu và Tượng cùng nhắm vào ô f7."},
+ {"id":"smothered-mate","title":"Chiếu hết ngạt","description":"Trắng đi và chiếu hết trong 1 nước.","fen":"6rk/6pp/8/6N1/8/8/6PP/6K1 w - - 0 1","solution":["Nf7#"],"hint":"Quân nào nhảy qua được đầu quân khác?"},
+ {"id":"promotion-mate","title":"Phong cấp chiếu hết","description":"Trắng đi và chiếu hết trong 1 nước.","fen":"6k1/P4ppp/8/8/8/8/5PPP/6K1 w - - 0 1","solution":["a8=Q#"],"hint":"Đưa tốt a xuống hàng cuối."},
+ {"id":"queen-sacrifice","title":"Thí Hậu, chiếu hết 2 nước","description":"Trắng đi và chiếu hết trong 2 nước.","fen":"3r2k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1","solution":["Qe8+","Rxe8","Rxe8#"],"hint":"Đừng ngại hy sinh Hậu trên cột e."}
+]

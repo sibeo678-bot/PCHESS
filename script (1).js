@@ -1,0 +1,295 @@
+"use strict";
+const STORAGE_KEY = "chessLearn.solved";
+const FILES = "abcdefgh";
+const VALUES = { p: 1, n: 3, b: 3.2, r: 5, q: 9, k: 0 };
+const LEVELS = { easy: { skill: 0, depth: 1 }, medium: { skill: 6, depth: 5 }, hard: { skill: 15, depth: 12 } };
+const $ = (id) => document.getElementById(id);
+const settings = { mode: "puzzle", level: "easy", side: "w" };
+let puzzles = [], index = 0, game = new Chess(), step = 0;
+let selected = null, lastMove = null, locked = true, finished = false;
+let token = 0; // đổi mỗi ván để bỏ qua các nước trả lời cũ
+let engine = null, engineBusy = false, engineBroken = false;
+let solved = loadProgress();
+
+function loadProgress() {
+  try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY)); return new Set(Array.isArray(d) ? d : []); }
+  catch (e) { return new Set(); }
+}
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...solved])); } catch (e) { console.warn(e); }
+}
+function setStatus(text, type = "") { $("status").textContent = text; $("status").className = type; }
+const pieceSvg = (p) => `<svg class="piece" viewBox="0 0 40 40"><use href="#${p.color}${p.type}"/></svg>`;
+
+function updateProgress() {
+  $("solvedCount").textContent = puzzles.filter((p) => solved.has(p.id)).length;
+  $("totalCount").textContent = puzzles.length;
+  [...$("puzzleSelect").options].forEach((o, i) => {
+    o.textContent = `${solved.has(puzzles[i].id) ? "✓ " : ""}${i + 1}. ${puzzles[i].title}`;
+  });
+}
+
+function start() {
+  token++;
+  cancelEngine();
+  const bot = settings.mode === "bot";
+  const puzzle = puzzles[index];
+  if (!bot && !puzzle) return;
+  game = bot ? new Chess() : new Chess(puzzle.fen);
+  step = 0; selected = null; lastMove = null; locked = false; finished = false;
+  $("botBox").hidden = !bot;
+  $("puzzleBox").hidden = bot;
+  $("nextBtn").hidden = bot;
+  $("hint").hidden = true;
+  $("promotion").hidden = true;
+  document.querySelectorAll(".seg").forEach((seg) =>
+    [...seg.children].forEach((b) => b.classList.toggle("on", b.dataset.v === settings[seg.id])));
+  $("title").textContent = bot ? "Đánh với bot" : puzzle.title;
+  $("description").textContent = bot ? "Đổi độ khó hoặc phe sẽ bắt đầu ván mới." : puzzle.description;
+  if (!bot) {
+    $("puzzleSelect").value = String(index);
+    $("nextBtn").disabled = !solved.has(puzzle.id);
+  }
+  setStatus("Đến lượt bạn.");
+  render();
+  if (bot && settings.side === "b") botTurn();
+}
+
+function render() {
+  const board = $("board");
+  board.innerHTML = "";
+  const flipped = settings.mode === "bot" ? settings.side === "b" : puzzles[index].fen.split(" ")[1] === "b";
+  const targets = selected ? game.moves({ square: selected, verbose: true }) : [];
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const file = flipped ? 7 - col : col;
+      const rank = flipped ? row + 1 : 8 - row;
+      const name = FILES[file] + rank;
+      const piece = game.get(name);
+      const sq = document.createElement("button");
+      sq.className = "square " + ((file + rank) % 2 === 0 ? "light" : "dark");
+      sq.setAttribute("aria-label", name);
+      if (selected === name || (lastMove && (lastMove.from === name || lastMove.to === name))) sq.classList.add("hl");
+      if (piece && piece.type === "k" && piece.color === game.turn() && game.in_check()) sq.classList.add("check");
+      const target = targets.find((m) => m.to === name);
+      if (target) {
+        sq.classList.add("target");
+        if (target.captured) sq.classList.add("capture");
+      }
+      sq.innerHTML = (piece ? pieceSvg(piece) : "") +
+        (col === 0 ? `<span class="coord rank">${rank}</span>` : "") +
+        (row === 7 ? `<span class="coord file">${FILES[file]}</span>` : "");
+      sq.onclick = () => clickSquare(name);
+      board.appendChild(sq);
+    }
+  }
+}
+
+function clickSquare(name) {
+  if (locked || finished) return;
+  const move = selected && game.moves({ square: selected, verbose: true }).find((m) => m.to === name);
+  if (move) {
+    if (move.promotion) askPromotion(selected, name);
+    else playMove(selected, name);
+    return;
+  }
+  const piece = game.get(name);
+  selected = piece && piece.color === game.turn() && selected !== name ? name : null;
+  render();
+}
+
+function askPromotion(from, to) {
+  locked = true;
+  $("promoChoices").innerHTML = "";
+  ["q", "r", "b", "n"].forEach((type) => {
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", type);
+    b.innerHTML = pieceSvg({ color: game.turn(), type });
+    b.onclick = () => { $("promotion").hidden = true; locked = false; playMove(from, to, type); };
+    $("promoChoices").appendChild(b);
+  });
+  $("promotion").hidden = false;
+}
+
+const normalize = (san) => san.replace(/[+#!?]/g, "");
+
+function playMove(from, to, promotion) {
+  const move = game.move({ from, to, promotion });
+  if (!move) return;
+  selected = null; lastMove = move;
+  $("hint").hidden = true;
+  render();
+  if (settings.mode === "bot") {
+    if (!checkGameOver()) botTurn();
+    return;
+  }
+  const solution = puzzles[index].solution;
+  const expected = solution[step];
+  const current = token;
+  locked = true;
+  if (normalize(move.san) !== normalize(expected) && !(expected.endsWith("#") && game.in_checkmate())) {
+    setStatus(`✗ ${move.san} chưa đúng.`, "error");
+    setTimeout(() => {
+      if (current !== token) return;
+      start();
+      setStatus("✗ Chưa đúng, hãy thử lại!", "error");
+    }, 900);
+    return;
+  }
+  step++;
+  if (step >= solution.length || game.in_checkmate()) {
+    finished = true;
+    solved.add(puzzles[index].id);
+    saveProgress();
+    updateProgress();
+    $("nextBtn").disabled = false;
+    setStatus("✓ Chính xác! Bạn đã giải được bài này.", "success");
+    return;
+  }
+  setStatus("✓ Đúng! Đối phương đang đáp trả...", "success");
+  setTimeout(() => {
+    if (current !== token) return;
+    lastMove = game.move(solution[step++]);
+    locked = false;
+    render();
+    setStatus("✓ Tìm nước tiếp theo!", "success");
+  }, 600);
+}
+
+function checkGameOver() {
+  if (!game.game_over()) return false;
+  finished = true;
+  if (!game.in_checkmate()) setStatus("Ván cờ hòa.");
+  else if (game.turn() === settings.side) setStatus("Bot đã chiếu hết. Thử lại nhé!", "error");
+  else setStatus("🏆 Bạn đã chiếu hết bot!", "success");
+  return true;
+}
+
+// ---- Stockfish WASM ----
+function cancelEngine() {
+  if (engine && engineBusy) { engine.terminate(); engine = null; }
+  engineBusy = false;
+}
+
+function askEngine(fen, level) {
+  return new Promise((resolve) => {
+    if (engineBroken || typeof WebAssembly !== "object") return resolve(null);
+    let timer;
+    const fail = () => { clearTimeout(timer); engineBroken = true; engineBusy = false; resolve(null); };
+    try {
+      if (!engine) { engine = new Worker("vendor/stockfish.wasm.js"); engine.postMessage("uci"); }
+    } catch (e) { return fail(); }
+    engine.onerror = fail;
+    engine.onmessage = (e) => {
+      const line = String(e.data);
+      if (!line.startsWith("bestmove")) return;
+      clearTimeout(timer);
+      engineBusy = false;
+      resolve(line.split(" ")[1]);
+    };
+    timer = setTimeout(fail, 10000);
+    engineBusy = true;
+    engine.postMessage(`setoption name Skill Level value ${level.skill}`);
+    engine.postMessage(`position fen ${fen}`);
+    engine.postMessage(`go depth ${level.depth}`);
+  });
+}
+
+// ---- Bot dự phòng khi không chạy được Stockfish ----
+function evaluate(g) {
+  let score = 0;
+  for (const row of g.board()) for (const p of row) if (p) score += VALUES[p.type] * (p.color === g.turn() ? 1 : -1);
+  return score;
+}
+function search(g, depth, alpha, beta) {
+  if (g.in_checkmate()) return -1000 - depth;
+  if (g.in_stalemate() || g.insufficient_material()) return 0;
+  if (depth === 0) return evaluate(g);
+  for (const m of g.moves()) {
+    g.move(m);
+    const s = -search(g, depth - 1, -beta, -alpha);
+    g.undo();
+    if (s >= beta) return beta;
+    if (s > alpha) alpha = s;
+  }
+  return alpha;
+}
+function fallbackMove(levelName) {
+  const moves = game.moves({ verbose: true }).sort(() => Math.random() - 0.5);
+  if (levelName === "easy") return moves[0];
+  const depth = levelName === "hard" ? 2 : 1;
+  const g = new Chess(game.fen());
+  let best = moves[0], bestScore = -Infinity;
+  for (const m of moves) {
+    g.move(m);
+    const s = -search(g, depth - 1, -Infinity, Infinity);
+    g.undo();
+    if (s > bestScore) { bestScore = s; best = m; }
+  }
+  return best;
+}
+
+async function findMove(levelName) {
+  const current = token;
+  const uci = await askEngine(game.fen(), LEVELS[levelName]);
+  if (current !== token) return null;
+  if (uci && uci !== "(none)") return { from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] };
+  return fallbackMove(levelName);
+}
+
+async function botTurn() {
+  const current = token;
+  locked = true;
+  setStatus("Bot đang suy nghĩ...");
+  await new Promise((r) => setTimeout(r, 350));
+  if (current !== token) return;
+  const move = await findMove(settings.level);
+  if (!move || current !== token) return;
+  lastMove = game.move({ from: move.from, to: move.to, promotion: move.promotion });
+  locked = false;
+  render();
+  if (!checkGameOver()) setStatus("Đến lượt bạn.");
+}
+
+async function showHint() {
+  if (settings.mode === "puzzle") {
+    $("hint").textContent = puzzles[index].hint;
+    $("hint").hidden = false;
+    return;
+  }
+  if (locked || finished) return;
+  const current = token;
+  locked = true;
+  const move = await findMove("hard");
+  if (!move || current !== token) return;
+  locked = false;
+  $("hint").textContent = `Gợi ý: ${move.from} → ${move.to}`;
+  $("hint").hidden = false;
+}
+
+async function init() {
+  document.querySelectorAll(".seg button").forEach((b) => {
+    b.onclick = () => { settings[b.parentElement.id] = b.dataset.v; start(); };
+  });
+  $("puzzleSelect").onchange = (e) => { index = Number(e.target.value); start(); };
+  $("resetBtn").onclick = start;
+  $("hintBtn").onclick = showHint;
+  $("nextBtn").onclick = () => { index = (index + 1) % puzzles.length; start(); };
+  try {
+    const [sprite, data] = await Promise.all(["assets/pieces.svg", "data/puzzles.json"].map(async (url) => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+      return res.text();
+    }));
+    $("sprite").innerHTML = sprite.slice(sprite.indexOf("<svg"));
+    puzzles = JSON.parse(data);
+    puzzles.forEach((_, i) => $("puzzleSelect").add(new Option("", String(i))));
+    updateProgress();
+    index = Math.max(puzzles.findIndex((p) => !solved.has(p.id)), 0);
+    start();
+  } catch (e) {
+    $("title").textContent = "Lỗi tải ứng dụng";
+    setStatus(`${e.message}. Hãy chạy qua máy chủ tĩnh.`, "error");
+  }
+}
+init();
