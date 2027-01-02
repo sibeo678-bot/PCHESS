@@ -1,0 +1,235 @@
+[
+ {
+  "id": "op-italian",
+  "title": "Khai cuộc Ý",
+  "side": "w",
+  "intro": "Nhanh chóng chiếm trung tâm và nhắm vào ô f7.",
+  "moves": [
+   [
+    "e4",
+    "Chiếm trung tâm, mở đường cho Hậu và Tượng."
+   ],
+   [
+    "e5",
+    "Đen giành lại phần trung tâm."
+   ],
+   [
+    "Nf3",
+    "Phát triển Mã và tấn công tốt e5."
+   ],
+   [
+    "Nc6",
+    "Đen bảo vệ tốt e5."
+   ],
+   [
+    "Bc4",
+    "Tượng nhắm vào f7, điểm yếu nhất của Đen."
+   ],
+   [
+    "Bc5",
+    "Đen cũng đưa Tượng ra."
+   ],
+   [
+    "c3",
+    "Chuẩn bị đẩy d4."
+   ],
+   [
+    "Nf6",
+    "Đen phản công tốt e4."
+   ],
+   [
+    "d3",
+    "Giữ chắc e4, tiếp theo hãy nhập thành."
+   ]
+  ],
+  "key": 5
+ },
+ {
+  "id": "op-ruy",
+  "title": "Khai cuộc Tây Ban Nha",
+  "side": "w",
+  "intro": "Gây áp lực lâu dài lên quân bảo vệ trung tâm của Đen.",
+  "moves": [
+   [
+    "e4",
+    "Chiếm trung tâm."
+   ],
+   [
+    "e5",
+    "Đen đáp đối xứng."
+   ],
+   [
+    "Nf3",
+    "Tấn công e5."
+   ],
+   [
+    "Nc6",
+    "Bảo vệ e5."
+   ],
+   [
+    "Bb5",
+    "Tượng gây áp lực lên Mã đang giữ e5."
+   ],
+   [
+    "a6",
+    "Đen hỏi Tượng."
+   ],
+   [
+    "Ba4",
+    "Lùi Tượng nhưng vẫn giữ áp lực."
+   ],
+   [
+    "Nf6",
+    "Đen tấn công e4."
+   ],
+   [
+    "O-O",
+    "Đưa Vua vào nơi an toàn."
+   ]
+  ],
+  "key": 5
+ },
+ {
+  "id": "op-queens",
+  "title": "Gambit Hậu",
+  "side": "w",
+  "intro": "Dùng tốt cánh để giành trung tâm.",
+  "moves": [
+   [
+    "d4",
+    "Chiếm trung tâm bằng tốt Hậu."
+   ],
+   [
+    "d5",
+    "Đen chặn lại."
+   ],
+   [
+    "c4",
+    "Mời Đen ăn tốt để Trắng làm chủ trung tâm."
+   ],
+   [
+    "e6",
+    "Đen từ chối và giữ d5."
+   ],
+   [
+    "Nc3",
+    "Thêm áp lực lên d5."
+   ],
+   [
+    "Nf6",
+    "Đen bảo vệ d5."
+   ],
+   [
+    "Bg5",
+    "Ghim Mã đang bảo vệ d5."
+   ],
+   [
+    "Be7",
+    "Đen gỡ ghim."
+   ],
+   [
+    "e3",
+    "Mở đường cho Tượng còn lại."
+   ]
+  ],
+  "key": 3
+ },
+ {
+  "id": "op-sicilian",
+  "title": "Phòng thủ Sicilia",
+  "side": "b",
+  "intro": "Bạn cầm Đen, chống e4 bằng thế trận không đối xứng.",
+  "moves": [
+   [
+    "e4",
+    "Trắng chiếm trung tâm."
+   ],
+   [
+    "c5",
+    "Kiểm soát d4 từ cánh."
+   ],
+   [
+    "Nf3",
+    "Trắng chuẩn bị đẩy d4."
+   ],
+   [
+    "d6",
+    "Giữ ô e5 và mở đường cho Tượng."
+   ],
+   [
+    "d4",
+    "Trắng mở trung tâm."
+   ],
+   [
+    "cxd4",
+    "Đổi tốt cánh lấy tốt trung tâm."
+   ],
+   [
+    "Nxd4",
+    "Trắng ăn lại."
+   ],
+   [
+    "Nf6",
+    "Phát triển Mã và tấn công e4."
+   ],
+   [
+    "Nc3",
+    "Trắng bảo vệ e4."
+   ],
+   [
+    "a6",
+    "Ngăn quân Trắng nhảy vào b5."
+   ]
+  ],
+  "key": 2
+ },
+ {
+  "id": "op-french",
+  "title": "Phòng thủ Pháp",
+  "side": "b",
+  "intro": "Bạn cầm Đen, dựng thế chắc rồi phản công trung tâm.",
+  "moves": [
+   [
+    "e4",
+    "Trắng chiếm trung tâm."
+   ],
+   [
+    "e6",
+    "Chuẩn bị đẩy d5."
+   ],
+   [
+    "d4",
+    "Trắng lập hai tốt trung tâm."
+   ],
+   [
+    "d5",
+    "Thách thức tốt e4."
+   ],
+   [
+    "e5",
+    "Trắng đẩy tốt giành không gian."
+   ],
+   [
+    "c5",
+    "Đánh vào chân chuỗi tốt."
+   ],
+   [
+    "c3",
+    "Trắng giữ d4."
+   ],
+   [
+    "Nc6",
+    "Thêm áp lực lên d4."
+   ],
+   [
+    "Nf3",
+    "Trắng thêm quân bảo vệ."
+   ],
+   [
+    "Qb6",
+    "Hậu tiếp tục ép d4 và nhòm b2."
+   ]
+  ],
+  "key": 4
+ }
+]
