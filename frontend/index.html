@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFCHESS</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <h1 class="brand"><img src="assets/logo.png" alt="" width="64" height="64"><span><b>CF</b>CHESS</span></h1>
+  <div class="card" id="userCard">
+    <div id="userBox" hidden><p>Xin chào <strong id="userName"></strong></p><button id="logoutBtn">Đăng xuất</button></div>
+      </div>
+  <div class="seg" id="mode"><button data-v="puzzle"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 13h11q-3-10 6-10t6 10h11v11q10-3 10 6t-10 6v10H29q3-9-5-9t-5 9H7V35q10 2 10-6T7 23z" fill="#72c94a" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 13h11v11q4-1 6 0q-4 2-6 5v17H29v-3q6-1 8-8z" fill="#4a9a2e"/><path d="M11 18h8M11 18v5" fill="none" stroke="#dcffc4" stroke-width="3" stroke-linecap="round"/></svg><span>Thế cờ</span></button><button data-v="lesson"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 12Q13 6 24 13Q35 6 45 12v29Q35 36 24 43Q13 36 3 41z" fill="#a8512a" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 9Q15 5 24 12v26Q15 31 6 35z" fill="#fff4d8" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 9Q33 5 24 12v26Q33 31 42 35z" fill="#f0dcae" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 15q5-1 9 2M10 21q5-1 9 2M10 27q5-1 9 2M29 17q4-3 9-2M29 23q4-3 9-2" fill="none" stroke="#9a7b50" stroke-width="2" stroke-linecap="round"/><path d="M31 31V9h6v22l-3-3z" fill="#d64a3a" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Khai cuộc</span></button><button data-v="bot"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 5l11 2 20 24-6 6L9 16z" fill="#e9eef5" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 5l27 27 4-1L18 7z" fill="#aab6c6"/><path d="M24 39q10-3 16-15l5 4q-7 13-17 16z" fill="#e5a828" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M33 35l5-4 8 10q0 6-6 6z" fill="#8a4b20" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="matrix(-1 0 0 1 48 0)"><path d="M7 5l11 2 20 24-6 6L9 16z" fill="#e9eef5" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 5l27 27 4-1L18 7z" fill="#aab6c6"/><path d="M24 39q10-3 16-15l5 4q-7 13-17 16z" fill="#e5a828" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M33 35l5-4 8 10q0 6-6 6z" fill="#8a4b20" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g></svg><span>Đấu bot</span></button></div>
+  <div id="botBox">
+    <label>Độ khó</label>
+    <div class="seg" id="level"><button data-v="easy">Dễ</button><button data-v="medium">Trung bình</button><button data-v="hard">Khó</button></div>
+    <label>Phe của bạn</label>
+    <div class="seg" id="side"><button data-v="w">Trắng</button><button data-v="b">Đen</button></div>
+  </div>
+  <div id="lessonBox" hidden>
+    <label for="lessonSelect">Chọn bài khai cuộc</label>
+    <select id="lessonSelect"></select>
+  </div>
+  <div id="puzzleBox">
+    
+    <button id="mapBtn">🗺️ Bản đồ 8 chặng</button>
+    <select id="puzzleSelect" hidden></select>
+    <p class="muted">Đã giải: <strong id="solvedCount">0</strong>/<span id="totalCount">0</span></p>
+  </div>
+  <div class="card">
+    <h2 id="title">Đang tải...</h2>
+    <p id="description" class="muted"></p>
+    <div id="status" role="status"></div>
+    <p id="hint" hidden></p>
+  </div>
+  <div class="actions">
+    <button id="hintBtn">💡 Gợi ý</button>
+    <button id="resetBtn">↺ Làm lại</button>
+    <button id="nextBtn" class="primary">Bài tiếp theo</button>
+  </div>
+</aside>
+<main><div id="puzzleMap" class="map" hidden></div><div id="board" class="board" aria-label="Bàn cờ"></div>
+<aside id="tutor" class="tutor" hidden>
+  <div class="teacher"><span aria-hidden="true">👨‍🏫</span><strong>Gia sư</strong></div>
+  <p id="tutorText" aria-live="polite"></p>
+  <button id="moreBtn" class="primary" hidden>Học tiếp biến sâu hơn</button>
+</aside>
+<section id="matchPanel" class="match" hidden>
+  <h2>Biên bản</h2>
+  <div id="sheet"></div>
+  <div id="review" hidden>
+    <span>Đang xem lại. Bàn cờ bị khóa.</span>
+    <button id="liveBtn">Quay về nước hiện tại</button>
+    <button id="branchBtn">Chơi tiếp từ đây</button>
+  </div>
+  <div class="nav">
+    <button id="firstBtn" aria-label="Đầu ván">|&lt;</button>
+    <button id="prevBtn" aria-label="Lùi một nước">&lt;</button>
+    <button id="fwdBtn" aria-label="Tới một nước">&gt;</button>
+    <button id="lastBtn" aria-label="Cuối ván">&gt;|</button>
+  </div>
+  <button id="pgnBtn">Copy PGN</button>
+</section></main>
+<div id="promotion" class="overlay" hidden><div id="promoChoices"></div></div>
+<div id="authGate" class="gate">
+  <div class="gate-box" id="gateBox" role="dialog" aria-modal="true" aria-label="Đăng nhập CFCHESS">
+    <h2 class="brand"><img src="assets/logo.png" alt="" width="64" height="64"><span><b>CF</b>CHESS</span></h2>
+    <form id="authForm">
+      <input id="username" placeholder="Tên đăng nhập" autocomplete="username" maxlength="20" required>
+      <input id="password" type="password" placeholder="Mật khẩu (từ 8 ký tự)" autocomplete="current-password" required>
+      <div class="seg"><button value="login">Đăng nhập</button><button value="register">Đăng ký</button></div>
+    </form>
+    <p class="muted" id="syncState">Đăng nhập hoặc đăng ký để bắt đầu chơi.</p>
+  </div>
+</div>
+<div id="sprite" aria-hidden="true"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+addEventListener("error", (e) => { document.getElementById("syncState").textContent = `Lỗi code: ${e.message}`; });
+</script>
+<script src="script.js"></script>
+</body>
+</html>
